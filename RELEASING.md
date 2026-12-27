@@ -13,11 +13,10 @@ version. It does not authorize a publication, tag, commit, push, or release.
 | IRI paper | Explicit research revision | Not tied automatically to either package version |
 | Experiment snapshot | Explicit research revision | Must identify code/input/config/environment, not merely a package version |
 
-Use semantic versioning independently for Python and npm. A release of one does
-not require a cosmetic bump of the other. Because npm `0.1.7` already exists in
-the registry, the locally stabilized npm source must be bumped before it can be
-published; an existing registry version must never be replaced or
-misrepresented.
+Use semantic versioning independently for Python and npm. Check the full
+version history on PyPI and npm before each release. Never replace a
+published version. Both 0.2.0 candidates add APIs while retaining the
+existing entry points. Either package may be held back independently.
 
 ## Changelog rules
 
@@ -45,7 +44,7 @@ artifact has passed its release gates:
 Do not use an ambiguous shared `vX.Y.Z`, move/reuse a tag, or tag a different
 commit from the one used to build the artifact. Package artifacts should be
 built and tested from the tagged commit, and the changelog should link the tag.
-There are currently no repository tags; this policy does not create any.
+Verify both the tag namespace and target commit before distribution.
 
 ## Package release gates
 
@@ -58,8 +57,8 @@ poetry run ruff check chronofy tests
 poetry run ruff check experiments
 poetry run mypy --strict chronofy
 poetry run pytest
-poetry run python -B experiments/validate.py
-poetry build --clean --format wheel
+poetry run python -B -m experiments.validate
+poetry build --clean
 ```
 
 Verify the built wheel in a clean environment and confirm that its metadata
@@ -82,6 +81,43 @@ included. The npm version must be new in the registry before publishing.
 For either component, also run `git diff --check`, review workflow syntax/pinned
 actions if workflow files changed, and resolve every relevant CI job before
 tagging.
+
+### Verify both installed packages
+
+Use Poetry 2.3.2 and the committed lockfile. For reproducible 0.2.0
+candidate builds, use Python 3.12, Node 24, npm 11 and
+`SOURCE_DATE_EPOCH=1789562988` (the upstream source timestamp).
+Export that variable before building. On Linux use a fresh checkout
+with `umask 022` for the checkout and build, so npm records consistent
+file modes. Build both Python archive formats
+in `dist/` and run `npm ci` and `npm test -- --ci` in `npm/` first.
+Pack the compiled JavaScript and declarations from that tested checkout.
+
+```bash
+(cd npm && npm pack --ignore-scripts --pack-destination ../dist)
+(cd npm && npm run test:package -- ../dist/chronofy-0.2.0.tgz)
+sha256sum dist/chronofy-*
+```
+
+For a separate wheel check, use a fresh environment with the same test
+dependencies and extras as the CI profile. Install the exact wheel there
+without an editable source installation. Use the following from the checkout
+with that environment active.
+
+```bash
+python -m pip install dist/chronofy-0.2.0-py3-none-any.whl
+python -I tests/verify_installed.py dist/chronofy-0.2.0-py3-none-any.whl dist/chronofy-0.2.0.tgz
+```
+
+This compares installed Python files with the wheel, copies only the tests,
+examples and documentation inputs to a temporary directory, installs the
+local npm archive offline and runs the Python suites, executable examples
+and three cross-runtime checks with `PYTHONPATH` removed. Repeat with the
+sdist installed in another clean environment, checking against the same
+wheel. Python 3.10 and 3.11 use graph and SL extras. Python 3.12 exercises
+all extras. Verify the npm tarball with Node 22 and 24. Keep the Python
+and npm artifact digests with the exact source commit. Rebuild and
+reverify any changed source before preparing a tag.
 
 ## Paper revisions
 

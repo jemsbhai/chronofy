@@ -8,6 +8,41 @@
 
 Chronofy implements the **Temporal-Logical Decay Architecture (TLDA)** — a three-layer neuro-symbolic framework that embeds temporal validity directly into the representation, retrieval, and reasoning layers of Retrieval-Augmented Generation (RAG) systems. It also provides a standalone suite of temporal statistical tools useful outside of RAG.
 
+A museum's gallery assignment may be valid for a week. Its queue estimate
+may expire in ten minutes. Chronofy lets you decide which records were
+available at a cutoff, which ones apply to a question, and how to rank
+the records that remain.
+
+**New in 0.2.0** — set an exact time to live, combine decay curves by
+fact type, register local functions, check version histories, fit survival
+curves and forecast replacement risk. Start with the
+[temporal guide](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/README.md),
+[upgrade from 0.1.x](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/migration.md) or open the
+[JavaScript and TypeScript guide](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/npm/README.md).
+
+```python
+from datetime import datetime, timedelta, timezone
+
+from chronofy import TTLDecay, TemporalFact
+
+opened = datetime(2026, 5, 1, 9, tzinfo=timezone.utc)
+queue = TemporalFact(
+    content="The museum queue is five minutes.",
+    fact_type="queue",
+    timestamp=opened,
+    source_quality=0.8,
+)
+expiry = TTLDecay(default_ttl=3600, ttl={"queue": 600}, time_unit="seconds")
+assert expiry.compute(queue, opened + timedelta(minutes=9)) == 0.8
+assert expiry.compute(queue, opened + timedelta(minutes=10)) == 0.0
+```
+
+The record keeps its source weight until expiry. If a correction or
+withdrawal can invalidate it earlier, apply an
+[as-of gate](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/README.md#version-windows) before ranking.
+The examples use illustrative records. They demonstrate API behavior
+and make no claim about retrieval accuracy.
+
 ## The paper
 
 This repository accompanies:
@@ -33,12 +68,12 @@ This repository accompanies:
 
 ## Project resources
 
-- [Changelog and published-version index](CHANGELOG.md)
-- [Release and research-artifact policy](RELEASING.md)
-- [Experiment reproducibility guide](experiments/README.md)
-- [IRI 2026 paper source and build guide](papers/iri-2026/README.md)
-- [RuView integration roadmap](improvements/RUVIEW_INTEGRATION_PLAN.md)
-- [Independent npm package](npm/README.md)
+- [Changelog and published-version index](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/CHANGELOG.md)
+- [Release and research-artifact policy](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/RELEASING.md)
+- [Experiment reproducibility guide](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/experiments/README.md)
+- [IRI 2026 paper source and build guide](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/papers/iri-2026/README.md)
+- [RuView integration roadmap](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/improvements/RUVIEW_INTEGRATION_PLAN.md)
+- [Independent npm package](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/npm/README.md)
 
 ---
 
@@ -62,6 +97,14 @@ The same failure mode appears across domains:
 ```bash
 pip install chronofy
 ```
+
+Use Python 3.10, 3.11 or 3.12. These are the versions tested in CI.
+The existing NumPy 1.x dependency limits wheel availability on newer
+Python versions even though the package metadata allows Python 3.13+.
+
+The base package includes the temporal APIs. See the
+[examples](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/README.md#runnable-examples) for a complete
+walkthrough with synthetic records.
 
 With optional dependencies:
 
@@ -188,6 +231,11 @@ Confidence bound:   0.7713
 
 ## Core Concepts
 
+The Python snippets below build on the Quick Start in one session.
+Use the base package through Full Pipeline. The final Subjective Logic
+examples require `pip install 'chronofy[sl]'`. Values and labels here
+are synthetic software examples.
+
 ### TemporalFact — the evidence tuple
 
 Every piece of evidence is represented as a tuple `e = (c, t_e, q, m)`:
@@ -215,6 +263,10 @@ validity. For a paper published today about data collected three years ago, set 
 the data-collection time and `publication_timestamp` to today.
 
 ---
+
+The publication rule above describes age-only curves. `AsOfDecay` checks
+publication and availability independently. A record cannot enter the
+eligible set before either required time.
 
 ### Decay Functions
 
@@ -280,7 +332,7 @@ valid_facts = ep_filter.filter(facts, query_time)
 # Partition into valid/stale
 fresh, stale = ep_filter.partition(facts, query_time)
 
-# Check if any fact type needs re-acquisition
+# Refresh if fewer than min_required facts survive across all types
 needs_refresh = ep_filter.needs_reacquisition(facts, query_time)
 ```
 
@@ -306,6 +358,10 @@ from chronofy import STLVerifier, STLResult, ReasoningStep, ReasoningTrace
 
 verifier = STLVerifier(decay_fn=decay, threshold=0.3)
 
+lab_fact = facts[0]
+dx_fact = TemporalFact(
+    content="History recorded", timestamp=now - timedelta(days=2), fact_type="chronic_condition"
+)
 step1 = ReasoningStep(step_index=0, content="retrieve labs", facts_used=[lab_fact])
 step2 = ReasoningStep(step_index=1, content="assess risk",   facts_used=[lab_fact, dx_fact])
 trace = ReasoningTrace(steps=[step1, step2], query_time=datetime.now())
@@ -335,6 +391,13 @@ Statistical summary of a fact corpus at a given query time. Useful for understan
 from chronofy import CorpusStats, ExponentialDecay
 
 decay = ExponentialDecay(beta={"lab_result": 2.0, "vital_sign": 5.0})
+# Two types, each with a recent and an older observation.
+my_facts = [
+    TemporalFact(content=f"{kind} example {age}", timestamp=now - timedelta(days=age),
+                 fact_type=kind)
+    for kind in ("lab_result", "vital_sign")
+    for age in (1, 30)
+]
 stats = CorpusStats(facts=my_facts, query_time=datetime.now(), decay_fn=decay)
 
 # Age distribution (in days)
@@ -380,6 +443,8 @@ print(f"Half-life = {result.half_life:.1f} days")
 print(f"Log-likelihood = {result.log_likelihood:.4f}")
 
 # Fit per fact_type from a labelled corpus
+my_labels = [True, False, True, False]
+my_fact = my_facts[0]
 results = estimator.fit_corpus(
     facts=my_facts,
     labels=my_labels,      # parallel list of bools
@@ -413,6 +478,10 @@ estimator = BetaEstimator(
 ## Custom Extensions
 
 Chronofy is designed to be extended. Both the decay backend and the estimation backend are swappable via abstract base classes.
+
+For portable configuration with locally defined behavior, see the
+[versioned registry](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/README.md#registry-and-json) and
+[runnable example](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/examples/temporal/curves.py).
 
 ### Custom Decay Function
 
@@ -504,7 +573,7 @@ estimator = BetaEstimator(method=ensemble)
 from chronofy import validate_decay_function, validate_estimation_method, PluginValidationError
 
 try:
-    decay = validate_decay_function(MyCustomDecay())
+    decay = validate_decay_function(SeasonalDecay())
 except PluginValidationError as e:
     print(f"Fix your decay function: {e}")
 
@@ -629,6 +698,14 @@ Confidence bound: 0.8119
 ---
 
 ## API Reference
+
+### Temporal APIs
+
+| Import from | Names | Guide |
+|---|---|---|
+| `chronofy` or `chronofy.temporal` | `TemporalWindow`, `AsOfDecay`, `TTLDecay`, `EnsembleDecay`, `DecayRegistry`, `DecaySpec`, `passes_threshold` | [Version selection, scoring and configuration](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/README.md) |
+| `chronofy.temporal.adaptive` | `LearnedDecay`, `Development`, `Version`, `Notice`, `ConfidenceMap` | [Learning, version checks and calibration](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/survival.md) |
+| `chronofy.temporal.hazard` | `FeatureSchema`, `FeatureSnapshot`, `ContextualHazard`, `LocalHazard`, `HazardEnsemble` | [History-based forecasts](https://github.com/jemsbhai/chronofy/blob/python-v0.2.0/docs/temporal/hazards.md) |
 
 ### Models
 
@@ -759,14 +836,15 @@ odf = OpinionDecayFunction(
     base_uncertainty=0.1,        # irreducible epistemic uncertainty
 )
 
+fact = candidate_facts[1].model_copy(update={"source": "hospital_lab"})
 # Scalar compatibility — works with EpistemicFilter, STLVerifier, TemporalRuleGraph
 score = odf.compute(fact, query_time)           # returns P(ω') ∈ [0, 1]
 
 # Full opinion — for SL-aware consumers
 opinion = odf.compute_opinion(fact, query_time)  # returns Opinion(b, d, u, a)
 print(f"b={opinion.belief:.3f}, u={opinion.uncertainty:.3f}")
-# A 6-month-old potassium reading: belief has decayed, uncertainty is high,
-# but the b/d ratio is preserved — it still tells you the value was LOW.
+# An old observation has little remaining belief and high uncertainty.
+# The recorded value stays in fact.content.
 ```
 
 ### Trust-Discounted Decay
@@ -807,6 +885,11 @@ fuser = TemporalEvidenceFusion(
     byzantine_threshold=0.15,
 )
 
+potassium_readings = [
+    TemporalFact(content="Repeat measurement", timestamp=now - timedelta(minutes=i),
+                 source=source, source_quality=q, fact_type="vital_sign")
+    for i, (source, q) in enumerate([("lab_a", 0.95), ("lab_b", 0.9), ("lab_c", 0.8)])
+]
 report = fuser.fuse(potassium_readings, query_time=now)
 print(report.fused_opinion)          # combined (b, d, u, a)
 print(report.projected_probability)  # scalar fallback
@@ -820,6 +903,7 @@ Detect contradictory evidence before fusion or LLM consumption.
 ```python
 from chronofy.sl import ConflictDetector
 
+facts = potassium_readings
 detector = ConflictDetector(decay_fn=odf, default_threshold=0.15)
 report = detector.detect(facts, query_time=now)
 
@@ -828,6 +912,7 @@ for i, j, score in report.conflict_pairs:
     print(f"  Facts {i} vs {j}: conflict = {score:.3f}")
 
 # Also available for pre-decayed opinions (e.g., from trust pipeline)
+opinions = odf.compute_opinion_batch(facts, query_time=now)
 report = ConflictDetector.detect_from_opinions(opinions, threshold=0.2)
 ```
 
@@ -865,6 +950,7 @@ from chronofy.sl import OpinionScorer, UncertaintyPenalized, UncertaintyAwareBle
 # UncertaintyPenalized: sim × P(ω) × (1-u)
 # Suppresses uncertain (stale) evidence more aggressively than scalar scoring
 scorer = OpinionScorer(decay_fn=odf, strategy=UncertaintyPenalized())
+similarities = [0.9, 0.85, 0.6]
 ranked = scorer.rank(facts, similarities, query_time=now, top_k=5)
 
 for sf in ranked:

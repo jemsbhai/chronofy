@@ -1,17 +1,29 @@
 {
   "name": "chronofy",
-  "version": "0.1.8",
-  "description": "JavaScript implementation of Chronofy's core temporal-validity APIs for time-aware AI systems.",
+  "version": "0.2.0",
+  "description": "Temporal validity, expiry, decay ensembles and survival forecasts for JavaScript and TypeScript.",
   "main": "index.js",
   "files": [
     "index.js",
-    "src/",
+    "index.d.ts",
+    "src/**/*.js",
+    "dist/*.js",
+    "dist/*.d.ts",
+    "examples/*.ts",
+    "API.md",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "prepack": "npm run build",
+    "test:types": "tsc --noEmit --target ES2022 --module Node16 --strict test/consumer.ts",
+    "test:temporal": "node --test test/*.test.cjs",
+    "pretest": "npm run build && npm run test:types && npm run test:temporal && npm run test:package",
     "test": "jest --coverage --runInBand",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "test:package": "node test/installed.cjs"
   },
   "keywords": [
     "temporal-reasoning",
@@ -29,12 +41,18 @@
   },
   "homepage": "https://github.com/jemsbhai/chronofy",
   "devDependencies": {
-    "jest": "^30.4.2"
+    "jest": "^30.4.2",
+    "typescript": "5.9.3"
   },
   "jest": {
     "testEnvironment": "node",
     "testMatch": [
       "**/tests/**/*.test.js"
     ]
+  },
+  "types": "index.d.ts",
+  "overrides": {
+    "glob": "15.0.16",
+    "minimatch": "11.0.28"
   }
 }

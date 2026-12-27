@@ -1,6 +1,6 @@
 """Chronofy: Temporal validity framework for time-aware AI systems."""
 
-__version__ = "0.1.9"
+__version__ = "0.2.0"
 
 from chronofy.analysis.beta_estimator import (
     BetaEstimateResult,
@@ -41,6 +41,15 @@ from chronofy.scoring.temporal_scorer import (
     ScoringStrategy,
     TemporalScorer,
     WeightedBlendScoring,
+)
+from chronofy.temporal import (
+    AsOfDecay,
+    DecayRegistry,
+    DecaySpec,
+    EnsembleDecay,
+    TemporalWindow,
+    TTLDecay,
+    passes_threshold,
 )
 from chronofy.verification.stl import STLResult, STLVerifier
 
@@ -83,4 +92,11 @@ __all__ = [
     "TemporalScorer",
     "DecayComparison",
     "DecayComparisonResult",
+    "AsOfDecay",
+    "DecayRegistry",
+    "DecaySpec",
+    "EnsembleDecay",
+    "TemporalWindow",
+    "TTLDecay",
+    "passes_threshold",
 ]

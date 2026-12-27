@@ -54,9 +54,15 @@ describe('npm package hygiene', () => {
     expect(lockfile.packages[''].version).toBe(manifest.version);
   });
 
-  test('published tarball contains only runtime and package metadata files', () => {
+  test('published tarball contains only runtime, declarations, examples and package documentation', () => {
     const packed = dryRunPack();
     const expectedPaths = [
+      'API.md',
+      'index.d.ts',
+      'examples/forecast.ts',
+      'examples/schedule.ts',
+      ...['curves', 'data', 'gate', 'hazard', 'index', 'mass', 'registry', 'runtime', 'survival']
+        .flatMap(name => [`dist/${name}.js`, `dist/${name}.d.ts`]),
       'LICENSE',
       'README.md',
       'index.js',

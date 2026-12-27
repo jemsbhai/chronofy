@@ -2,7 +2,7 @@
 
 /**
  * Chronofy — Temporal validity framework for time-aware AI systems.
- * JavaScript implementation of the chronofy v0.1.6 core API.
+ * JavaScript and TypeScript API.
  *
  * @see https://github.com/jemsbhai/chronofy
  */
@@ -33,7 +33,15 @@ const {
   validateScoringStrategy,
 } = require('./src/plugins');
 
+const {
+  TTLDecay, EnsembleDecay, DecayRegistry, AsOfDecay, TemporalWindow,
+  FrozenSurvival, ContextualHazard, NoSupport, passesThreshold,
+} = require('./dist');
+
 module.exports = {
+  // Temporal policies and forecasts
+  TTLDecay, EnsembleDecay, DecayRegistry, AsOfDecay, TemporalWindow,
+  FrozenSurvival, ContextualHazard, NoSupport, passesThreshold,
   // Models
   TemporalFact, ReasoningStep, ReasoningTrace,
   // Decay

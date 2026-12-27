@@ -8,7 +8,23 @@ mapping explicitly.
 
 ## Unreleased
 
-No unreleased changes are currently recorded.
+### Python 0.2.0 candidate
+
+- Add `TTLDecay`, `EnsembleDecay`, `DecayRegistry`, versioned curve
+  configuration and explicit valid-time and knowledge-time gates.
+- Add optional survival fitting, calibration, path scoring and contextual
+  hazard inference in `chronofy.temporal`. Existing imports and defaults
+  are preserved. See the [migration guide](docs/temporal/migration.md).
+
+### npm 0.2.0 candidate
+
+- Add TypeScript support for temporal policies, registered curves,
+  hard expiry and weighted ensembles alongside the CommonJS runtime.
+- Load frozen survival and contextual logistic models from data-only JSON.
+  See the [npm guide](npm/README.md) for supported operations.
+
+These examples demonstrate software behavior. No evaluation of answer
+quality or prediction accuracy is implied by a package version.
 
 ## [Python 0.1.9] — 2026-08-16
 

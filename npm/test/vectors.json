@@ -1,0 +1,37 @@
+[
+  {
+    "spec": {"name":"ttl","version":1,"params":{"ttl":{"report":1},"default_ttl":7,"time_unit":"seconds"}},
+    "type":"report","q":0.6,"ages_ms":[-1,0,999,1000,1001],"expected":[0,0.6,0.6,0,0]
+  },
+  {
+    "spec": {"name":"ttl","version":1,"params":{"ttl":{"archive":null},"default_ttl":0}},
+    "type":"archive","q":0.8,"ages_ms":[0,86400000,8640000000],"expected":[0.8,0.8,0.8]
+  },
+  {
+    "spec": {"name":"exponential","version":1,"params":{"beta":{"report":0.6931471805599453},"time_unit":"hours"}},
+    "type":"report","q":0.7,"ages_ms":[0,3600000,7200000],"expected":[0.7,0.35,0.175]
+  },
+  {
+    "spec": {"name":"linear","version":1,"params":{"default_rate":0.25}},
+    "type":"report","q":0.8,"ages_ms":[0,86400000,345600000,432000000],"expected":[0.8,0.6,0,0]
+  },
+  {
+    "spec": {"name":"half_life","version":1,"params":{}},
+    "type":"report","q":0.6,"ages_ms":[0,604800000,1209600000],"expected":[0.6,0.3,0.15]
+  },
+  {
+    "spec": {"name":"power_law","version":1,"params":{"exponent":{"report":2}}},
+    "type":"report","q":0.9,"ages_ms":[0,86400000,172800000],"expected":[0.9,0.225,0.1]
+  },
+  {
+    "spec": {"name":"weibull","version":1,"params":{"default_scale":1,"default_shape":2,"time_unit":"seconds"}},
+    "type":"report","q":0.5,"ages_ms":[0,1000,2000],"expected":[0.5,0.18393972058572117,0.00915781944436709]
+  },
+  {
+    "spec": {"name":"ensemble","version":1,"params":{
+      "components":[{"name":"ttl","version":1,"params":{"default_ttl":1}},
+                    {"name":"half_life","version":1,"params":{"default_half_life":1}}],
+      "weights":[1,1],"weights_by_type":{"report":[1,3]}}},
+    "type":"report","q":0.8,"ages_ms":[-1,0,86400000,172800000],"expected":[0,0.8,0.3,0.15]
+  }
+]
