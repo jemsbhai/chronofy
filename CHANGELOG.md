@@ -6,10 +6,9 @@ available from each registry and their publication dates.
 
 ## Unreleased
 
-### npm 0.2.0 candidate
+No pending changes recorded.
 
-Publication is pending registry authentication. The latest published npm
-version remains [0.1.8](https://www.npmjs.com/package/chronofy/v/0.1.8).
+## [JavaScript 0.2.0] — 2026-12-27
 
 - Add TypeScript support for temporal policies, registered curves,
   hard expiry and weighted ensembles alongside the CommonJS runtime.
@@ -110,6 +109,7 @@ Dates use UTC. Python releases since 0.1.9 and JavaScript releases since
 | JavaScript / npm | 0.1.6 | 2026-03-18 | [npm 0.1.6](https://www.npmjs.com/package/chronofy/v/0.1.6) |
 | JavaScript / npm | 0.1.7 | 2026-03-18 | [npm 0.1.7](https://www.npmjs.com/package/chronofy/v/0.1.7) |
 | JavaScript / npm | 0.1.8 | 2026-08-16 | [npm 0.1.8](https://www.npmjs.com/package/chronofy/v/0.1.8) |
+| JavaScript / npm | 0.2.0 | 2026-12-27 | [npm 0.2.0](https://www.npmjs.com/package/chronofy/v/0.2.0) |
 
 The registry source data are the official
 [PyPI JSON metadata](https://pypi.org/pypi/chronofy/json) and
@@ -117,6 +117,7 @@ The registry source data are the official
 milestones `0.1.2`–`0.1.5` and `0.1.7` are intentionally not presented as
 published releases because they do not appear in the PyPI release index.
 
+[JavaScript 0.2.0]: https://github.com/jemsbhai/chronofy/tree/npm-v0.2.0
 [Python 0.2.0]: https://github.com/jemsbhai/chronofy/tree/python-v0.2.0
 [Python 0.1.9]: https://github.com/jemsbhai/chronofy/releases/tag/python-v0.1.9
 [JavaScript 0.1.8]: https://github.com/jemsbhai/chronofy/releases/tag/npm-v0.1.8
