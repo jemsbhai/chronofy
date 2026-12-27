@@ -1,22 +1,15 @@
 # Changelog
 
 Chronofy's Python and npm distributions are versioned independently.
-**Unreleased** describes repository source, not a registry artifact. This
-repository had no Git tags when this history was audited, so a source commit
-cannot be inferred from a registry version unless a future release records that
-mapping explicitly.
+The [published registry index](#published-registry-index) lists the versions
+available from each registry and their publication dates.
 
 ## Unreleased
 
-### Python 0.2.0 candidate
-
-- Add `TTLDecay`, `EnsembleDecay`, `DecayRegistry`, versioned curve
-  configuration and explicit valid-time and knowledge-time gates.
-- Add optional survival fitting, calibration, path scoring and contextual
-  hazard inference in `chronofy.temporal`. Existing imports and defaults
-  are preserved. See the [migration guide](docs/temporal/migration.md).
-
 ### npm 0.2.0 candidate
+
+Publication is pending registry authentication. The latest published npm
+version remains [0.1.8](https://www.npmjs.com/package/chronofy/v/0.1.8).
 
 - Add TypeScript support for temporal policies, registered curves,
   hard expiry and weighted ensembles alongside the CommonJS runtime.
@@ -25,6 +18,14 @@ mapping explicitly.
 
 These examples demonstrate software behavior. No evaluation of answer
 quality or prediction accuracy is implied by a package version.
+
+## [Python 0.2.0] — 2026-12-27
+
+- Add `TTLDecay`, `EnsembleDecay`, `DecayRegistry`, versioned curve
+  configuration and explicit valid-time and knowledge-time gates.
+- Add optional survival fitting, calibration, path scoring and contextual
+  hazard inference in `chronofy.temporal`. Existing imports and defaults
+  are preserved. See the [migration guide](docs/temporal/migration.md).
 
 ## [Python 0.1.9] — 2026-08-16
 
@@ -92,10 +93,9 @@ artifacts by this release.
 
 ## Published registry index
 
-This index records only versions present in official registry metadata, checked
-2026-08-16. Dates are registry publication dates in UTC, not reconstructed Git
-release dates. Python `0.1.9` and JavaScript `0.1.8` are tied to the namespaced
-repository tags linked above; the older releases predate that release policy.
+This index lists versions confirmed by the registries as of 2026-12-27.
+Dates use UTC. Python releases since 0.1.9 and JavaScript releases since
+0.1.8 have separate package tags. Earlier releases predate this policy.
 
 | Distribution | Version | Registry publication date | Registry record |
 |---|---:|---:|---|
@@ -104,6 +104,7 @@ repository tags linked above; the older releases predate that release policy.
 | Python / PyPI | 0.1.6 | 2026-03-18 | [PyPI 0.1.6](https://pypi.org/project/chronofy/0.1.6/) |
 | Python / PyPI | 0.1.8 | 2026-03-19 | [PyPI 0.1.8](https://pypi.org/project/chronofy/0.1.8/) |
 | Python / PyPI | 0.1.9 | 2026-08-16 | [PyPI 0.1.9](https://pypi.org/project/chronofy/0.1.9/) |
+| Python / PyPI | 0.2.0 | 2026-12-27 | [PyPI 0.2.0](https://pypi.org/project/chronofy/0.2.0/) |
 | JavaScript / npm | 0.1.0 | 2026-03-16 | [npm 0.1.0](https://www.npmjs.com/package/chronofy/v/0.1.0) |
 | JavaScript / npm | 0.1.1 | 2026-03-16 | [npm 0.1.1](https://www.npmjs.com/package/chronofy/v/0.1.1) |
 | JavaScript / npm | 0.1.6 | 2026-03-18 | [npm 0.1.6](https://www.npmjs.com/package/chronofy/v/0.1.6) |
@@ -116,5 +117,6 @@ The registry source data are the official
 milestones `0.1.2`–`0.1.5` and `0.1.7` are intentionally not presented as
 published releases because they do not appear in the PyPI release index.
 
+[Python 0.2.0]: https://github.com/jemsbhai/chronofy/tree/python-v0.2.0
 [Python 0.1.9]: https://github.com/jemsbhai/chronofy/releases/tag/python-v0.1.9
 [JavaScript 0.1.8]: https://github.com/jemsbhai/chronofy/releases/tag/npm-v0.1.8
